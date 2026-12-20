@@ -102,7 +102,7 @@ This structure helps keep the code organized and makes the project easier to mai
 
 
 
-`com.miravolabs.noteapp`
+`com.miravolabs.notesapp`
 
 
 

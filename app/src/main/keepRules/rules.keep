@@ -27,23 +27,23 @@
 # ============================================================
 # 3. Kotlinx Serialization + Navigation Compose (Type-Safe Routes)
 # ============================================================
--if @kotlinx.serialization.Serializable class com.miravolabs.noteapp.**
+-if @kotlinx.serialization.Serializable class com.miravolabs.notesapp.**
 -keepclassmembers,includedescriptorclasses class <1> {
     static <1>$Companion Companion;
     public static <1> INSTANCE;
     kotlinx.serialization.KSerializer serializer(...);
 }
 
--if @kotlinx.serialization.Serializable class com.miravolabs.noteapp.**
+-if @kotlinx.serialization.Serializable class com.miravolabs.notesapp.**
 -keepclassmembers,includedescriptorclasses class <1>$Companion {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
--if @kotlinx.serialization.Serializable class com.miravolabs.noteapp.**
+-if @kotlinx.serialization.Serializable class com.miravolabs.notesapp.**
 -keep,allowshrinking,includedescriptorclasses class <1>$$serializer { *; }
 
 # Navigation Compose Type-Safe route e Enum use korle R8 crash bondho kore
--keep enum com.miravolabs.noteapp.** {
+-keep enum com.miravolabs.notesapp.** {
     <fields>;
     public static **[] values();
     public static ** valueOf(java.lang.String);

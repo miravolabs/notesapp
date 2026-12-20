@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.miravolabs.noteapp"
+    namespace = "com.miravolabs.notesapp"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.miravolabs.noteapp"
+        applicationId = "com.miravolabs.notesapp"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
