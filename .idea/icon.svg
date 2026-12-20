@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background: Flat Color(0xFF2563EB) -->
+  <rect width="512" height="512" rx="115" fill="#2563EB"/>
+
+  <!-- White Document (Flat 2D, No Shadow) -->
+  <path d="M158 115 H297 L364 182 V379 A18 18 0 0 1 346 397 H158 A18 18 0 0 1 140 379 V133 A18 18 0 0 1 158 115 Z" fill="#FFFFFF"/>
+
+  <!-- Folded Top-Right Corner (Flat 2D, No Shadow) -->
+  <path d="M297 115 L364 182 H313 A16 16 0 0 1 297 166 V115 Z" fill="#E5E8ED"/>
+
+  <!-- Document Lines -->
+  <rect x="179" y="210" width="130" height="12" rx="6" fill="#87C3F8"/>
+  <rect x="179" y="246" width="149" height="12" rx="6" fill="#CBD2D9"/>
+  <rect x="179" y="282" width="111" height="12" rx="6" fill="#CBD2D9"/>
+
+  <!-- Pencil (Flat 2D, No Shadow / Gradient) -->
+  <g transform="translate(296, 343) rotate(-45)">
+    <!-- Wood Cone -->
+    <polygon points="0,0 24,-11 25,-11 25,11 24,11" fill="#FCE09A"/>
+    <!-- Pencil Lead Tip -->
+    <polygon points="0,0 8,-3.67 8,3.67" fill="#2D3748"/>
+    <!-- Orange Body -->
+    <path d="M24 -11 H101 A4 4 0 0 1 105 -7 V7 A4 4 0 0 1 101 11 H24 V-11 Z" fill="#FFA51A"/>
+  </g>
+</svg>

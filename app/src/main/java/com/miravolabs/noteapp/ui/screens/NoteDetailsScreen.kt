@@ -132,7 +132,7 @@ fun NoteDetails(
 
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
 
-    if(showNoteDetailsSheet){
+    if (showNoteDetailsSheet) {
         ModalBottomSheet(
             onDismissRequest = { showNoteDetailsSheet = false },
             sheetState = noteDetailsSheetState,
@@ -160,7 +160,7 @@ fun NoteDetails(
                     AppTooltip(
                         text = "Close",
                         position = TooltipAnchorPosition.Above
-                    ){
+                    ) {
                         IconButton(
                             onClick = { showNoteDetailsSheet = false },
                             shapes = IconButtonDefaults.shapes()
@@ -183,12 +183,12 @@ fun NoteDetails(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.3f)
                     )
-                ){
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(10.dp)
-                    ){
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -293,12 +293,6 @@ fun NoteDetails(
                                 )
                             }
                         }
-
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f),
-                            thickness = 1.dp
-                        )
                     }
                 }
             }
@@ -368,10 +362,10 @@ fun NoteDetails(
                             )
                         ) {
                             Text(
-                                text = if(isEditing) "Update" else "Save"
+                                text = if (isEditing) "Update" else "Save"
                             )
                         }
-                        if(isEditing){
+                        if (isEditing) {
                             AppTooltip(
                                 text = "Note Details",
                                 position = TooltipAnchorPosition.Below

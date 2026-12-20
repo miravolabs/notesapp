@@ -97,6 +97,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -156,6 +158,8 @@ fun TasksScreen(
     val selectedTaskDetails by viewModel.selectedTask.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val haptic = LocalHapticFeedback.current
 
     if(showDialog){
         Dialog(
@@ -317,13 +321,19 @@ fun TasksScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable{ viewModel.updateSortTask(index) }
+                            .clickable{
+                                viewModel.updateSortTask(index)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
                             selected = (sortTask == index),
-                            onClick = { viewModel.updateSortTask(index)},
+                            onClick = {
+                                viewModel.updateSortTask(index)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            },
                             colors = RadioButtonDefaults.colors(
                                 selectedColor = MaterialTheme.colorScheme.primary,
                                 unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -924,31 +934,39 @@ fun TasksScreen(
                                             TaskFilter.COMPLETED -> "Completed"
                                         }
 
-                                        Surface(
-                                            modifier = Modifier
-                                                .height(pillHeight)
-                                                .clip(CircleShape)
-                                                .clickable { viewModel.onFilterChange(filter) },
-                                            shape = CircleShape,
-                                            color = containerColor
+                                        AppTooltip(
+                                            text = labelText,
+                                            position = TooltipAnchorPosition.Below
                                         ) {
-                                            Box(
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                                contentAlignment = Alignment.Center
+                                            Surface(
+                                                modifier = Modifier
+                                                    .height(pillHeight)
+                                                    .clip(CircleShape)
+                                                    .clickable { viewModel.onFilterChange(filter) },
+                                                shape = CircleShape,
+                                                color = containerColor
                                             ) {
-                                                Text(
-                                                    text = labelText,
-                                                    color = contentColor,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    maxLines = 1,
-                                                    softWrap = false
-                                                )
+                                                Box(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = labelText,
+                                                        color = contentColor,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
 
-                                Surface(
+                                AppTooltip(
+                                    text = "Sort Tasks"
+                                ) {
+                                    Surface(
                                     modifier = Modifier
                                         .size(width = 42.dp, height = pillHeight)
                                         .clip(CircleShape)
@@ -964,7 +982,7 @@ fun TasksScreen(
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
-                                }
+                                } }
                             }
                         }
 
@@ -1064,14 +1082,19 @@ fun TasksScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center
                                         ){
-                                            Icon(
-                                                imageVector = if (item.isDone) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                                                contentDescription = null,tint = if (item.isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier
-                                                    .size(32.dp)
-                                                    .clip(CircleShape)
-                                                    .clickable{ viewModel.toggleTaskStatus(item) }
-                                            )
+                                            AppTooltip(
+                                                text = "Toggle Task Status",
+                                                position = TooltipAnchorPosition.Above
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (item.isDone) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                                                    contentDescription = null,tint = if (item.isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier
+                                                        .size(32.dp)
+                                                        .clip(CircleShape)
+                                                        .clickable{ viewModel.toggleTaskStatus(item) }
+                                                )
+                                            }
 
                                             Spacer(modifier = Modifier.width(16.dp))
 
@@ -1115,44 +1138,54 @@ fun TasksScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center
                                         ) {
-                                            IconButton(
-                                                onClick = {
-                                                    viewModel.selectedTask(item)
-                                                },
-                                                shapes = IconButtonDefaults.shapes()
+                                            AppTooltip(
+                                                text = "More option",
+                                                position = TooltipAnchorPosition.Above
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.MoreVert,
-                                                    contentDescription = "More Options",
-                                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
-                                                )
+                                                IconButton(
+                                                    onClick = {
+                                                        viewModel.selectedTask(item)
+                                                    },
+                                                    shapes = IconButtonDefaults.shapes()
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.MoreVert,
+                                                        contentDescription = "More Options",
+                                                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                                    )
+                                                }
                                             }
 
-                                            IconButton(
-                                                onClick = {
-                                                    viewModel.deleteTask(item)
-                                                    scope.launch {
-                                                        val result = snackbarHostState.showSnackbar(
-                                                            message = "Task deleted",
-                                                            actionLabel = "Undo",
-                                                            duration = SnackbarDuration.Short
-                                                        )
-                                                        if(result == SnackbarResult.ActionPerformed){
-                                                            viewModel.undoDelete()
+                                            AppTooltip(
+                                                text = "Delete this task",
+                                                position = TooltipAnchorPosition.Above
+                                            ) {
+                                                IconButton(
+                                                    onClick = {
+                                                        viewModel.deleteTask(item)
+                                                        scope.launch {
+                                                            val result = snackbarHostState.showSnackbar(
+                                                                message = "Task deleted",
+                                                                actionLabel = "Undo",
+                                                                duration = SnackbarDuration.Short
+                                                            )
+                                                            if(result == SnackbarResult.ActionPerformed){
+                                                                viewModel.undoDelete()
+                                                            }
                                                         }
-                                                    }
-                                                },
-                                                shape = RoundedCornerShape(12.dp),
-                                                colors = IconButtonDefaults.iconButtonColors(
-                                                    containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
-                                                    contentColor = MaterialTheme.colorScheme.error
-                                                )
-                                            ){
-                                                Icon(
-                                                    imageVector = Icons.Rounded.DeleteForever,
-                                                    contentDescription = "Delete Task",
-                                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
-                                                )
+                                                    },
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    colors = IconButtonDefaults.iconButtonColors(
+                                                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
+                                                        contentColor = MaterialTheme.colorScheme.error
+                                                    )
+                                                ){
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.DeleteForever,
+                                                        contentDescription = "Delete Task",
+                                                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                                    )
+                                                }
                                             }
                                         }
                                     }

@@ -66,7 +66,7 @@ fun SettingsScreen(
     onNavigateToAppInfo: () -> Unit,
     onNavigateToChangeLog: () -> Unit,
     onNavigateToPrivacyPolicy: () -> Unit
-){
+) {
     val haptic = LocalHapticFeedback.current
 
     val themeOptions = remember {
@@ -195,8 +195,8 @@ fun SettingsScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
                 elevation = CardDefaults.cardElevation(
-                defaultElevation = 2.dp
-            )
+                    defaultElevation = 2.dp
+                )
             ) {
                 Column(
                     modifier = Modifier
@@ -225,12 +225,13 @@ fun SettingsScreen(
                                 onClickLabel = "Share this app"
                             ) {
                                 val chooserTitle = "Share app"
-                                val shareText = "Discover Note, a beautiful and fast app designed for notes and tasks with a clean modern UI. Capture ideas, organize daily work, set reminders, and stay productive effortlessly. Simple, smooth, and secure, it helps you manage everything in one place. Try it today for free. Developed by Ahadujjaman Abir, Miravolabs."
+                                val shareText =
+                                    "Discover Note, a beautiful and fast app designed for notes and tasks with a clean modern UI. Capture ideas, organize daily work, set reminders, and stay productive effortlessly. Simple, smooth, and secure, it helps you manage everything in one place. Try it today for free. Developed by Ahadujjaman Abir, Miravolabs."
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, shareText)
                                 }
-                                val shareIntent = Intent.createChooser(intent,chooserTitle )
+                                val shareIntent = Intent.createChooser(intent, chooserTitle)
                                 context.startActivity(shareIntent)
                             }
                             .padding(4.dp),
@@ -240,7 +241,7 @@ fun SettingsScreen(
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = null,
@@ -283,7 +284,7 @@ fun SettingsScreen(
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Star,
                                 contentDescription = null,
@@ -326,7 +327,7 @@ fun SettingsScreen(
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.History,
                                 contentDescription = null,
@@ -369,7 +370,7 @@ fun SettingsScreen(
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Info,
                                 contentDescription = null,
@@ -412,7 +413,7 @@ fun SettingsScreen(
                         Row(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ){
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.PrivacyTip,
                                 contentDescription = null,

@@ -89,6 +89,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,7 +107,8 @@ import com.miravolabs.noteapp.viewmodel.NoteViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class NoteFilter { ALL, FAVORITES , OTHERS }
+enum class NoteFilter { ALL, FAVORITES, OTHERS }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesScreen(
@@ -114,7 +117,7 @@ fun NotesScreen(
     onSnackbarShown: () -> Unit = {},
     onNoteDetails: (NoteItem) -> Unit,
     onAddNote: () -> Unit
-){
+) {
 
     val notes by viewModel.notesList.collectAsStateWithLifecycle()
     val noteList = notes
@@ -148,8 +151,10 @@ fun NotesScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val haptic = LocalHapticFeedback.current
+
     LaunchedEffect(snackbarMessage) {
-        val message = snackbarMessage?: return@LaunchedEffect
+        val message = snackbarMessage ?: return@LaunchedEffect
         try {
             snackbarHostState.showSnackbar(
                 message = message,
@@ -163,7 +168,7 @@ fun NotesScreen(
     var isMenuExpanded by remember { mutableStateOf(false) }
     var showNoteSummaryDialog by rememberSaveable { mutableStateOf(false) }
 
-    if(showNoteSummaryDialog){
+    if (showNoteSummaryDialog) {
         Dialog(
             onDismissRequest = { showNoteSummaryDialog = false }
         ) {
@@ -176,14 +181,14 @@ fun NotesScreen(
                 elevation = CardDefaults.cardElevation(
                     defaultElevation = 2.dp
                 )
-            ){
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(20.dp),
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.Start
-                ){
+                ) {
                     val totalNotes = noteList?.size ?: 0
                     val totalNotesSize = getTotalNotesSize(notes = noteList ?: emptyList())
 
@@ -281,7 +286,7 @@ fun NotesScreen(
         }
     }
 
-    if(showSortSheet){
+    if (showSortSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSortSheet = false },
             containerColor = MaterialTheme.colorScheme.surface,
@@ -294,7 +299,7 @@ fun NotesScreen(
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
-            ){
+            ) {
                 Text(
                     text = "Sort Notes",
                     color = MaterialTheme.colorScheme.onSurface,
@@ -302,17 +307,23 @@ fun NotesScreen(
                     modifier = Modifier.align(Alignment.Start)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                sortOptions.forEachIndexed  { index, option ->
+                sortOptions.forEachIndexed { index, option ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable{ viewModel.updateSortNote(index) }
+                            .clickable {
+                                viewModel.updateSortNote(index)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
-                    ){
+                    ) {
                         RadioButton(
                             selected = (sortTask == index),
-                            onClick = { viewModel.updateSortNote(index)},
+                            onClick = {
+                                viewModel.updateSortNote(index)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            },
                             colors = RadioButtonDefaults.colors(
                                 selectedColor = MaterialTheme.colorScheme.primary,
                                 unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -364,11 +375,11 @@ fun NotesScreen(
                             containerColor = MaterialTheme.colorScheme.surface,
                             shadowElevation = 6.dp,
                             shape = RoundedCornerShape(12.dp)
-                        ){
+                        ) {
                             var animateNotesSummary by remember { mutableStateOf(false) }
 
                             LaunchedEffect(isMenuExpanded) {
-                                if(isMenuExpanded){
+                                if (isMenuExpanded) {
                                     delay(40)
                                     animateNotesSummary = true
                                 } else {
@@ -386,8 +397,9 @@ fun NotesScreen(
                                     )
                                 ) + fadeIn(animationSpec = tween(250)),
                                 label = "notes_summary_anim"
-                            ){
-                                val notesSummaryInteractionSource = remember { MutableInteractionSource() }
+                            ) {
+                                val notesSummaryInteractionSource =
+                                    remember { MutableInteractionSource() }
                                 val isNotesSummaryPressed by notesSummaryInteractionSource.collectIsPressedAsState()
 
                                 val notesSummaryScale by animateFloatAsState(
@@ -426,7 +438,7 @@ fun NotesScreen(
                         }
                     },
                     containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = if(isDark) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
+                    titleContentColor = if (isDark) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
                     actionIconContentColor = MaterialTheme.colorScheme.onBackground,
                 )
 
@@ -441,7 +453,7 @@ fun NotesScreen(
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 0.dp, bottom = 4.dp , start = 16.dp , end = 16.dp)
+                        .padding(top = 0.dp, bottom = 4.dp, start = 16.dp, end = 16.dp)
                         .height(44.dp)
                         .clip(RoundedCornerShape(28.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -449,7 +461,10 @@ fun NotesScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 12.dp, end = if (searchText.isNotEmpty()) 4.dp else 12.dp),
+                                .padding(
+                                    start = 12.dp,
+                                    end = if (searchText.isNotEmpty()) 4.dp else 12.dp
+                                ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -565,7 +580,7 @@ fun NotesScreen(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
-                    ){
+                    ) {
                         LoadingIndicator()
                     }
                 }
@@ -580,14 +595,14 @@ fun NotesScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = if(searchText.isBlank()) Icons.Outlined.Add else Icons.Default.SearchOff,
+                            imageVector = if (searchText.isBlank()) Icons.Outlined.Add else Icons.Default.SearchOff,
                             contentDescription = null,
                             modifier = Modifier.size(68.dp),
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                         )
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            text = if(searchText.isBlank()) "No notes yet" else "No notes found",
+                            text = if (searchText.isBlank()) "No notes yet" else "No notes found",
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -595,7 +610,7 @@ fun NotesScreen(
                         Spacer(Modifier.height(8.dp))
 
                         Text(
-                            text = if(searchText.isBlank()) "Tap + to create your first notes" else "No matching results for '$searchText'",
+                            text = if (searchText.isBlank()) "Tap + to create your first notes" else "No matching results for '$searchText'",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -655,7 +670,7 @@ fun NotesScreen(
                                                 modifier = Modifier
                                                     .height(pillHeight)
                                                     .clip(CircleShape)
-                                                    .clickable{ viewModel.onFilterChange(filter) },
+                                                    .clickable { viewModel.onFilterChange(filter) },
                                                 shape = CircleShape,
                                                 color = containerColor
                                             ) {
@@ -684,11 +699,11 @@ fun NotesScreen(
                                         modifier = Modifier
                                             .size(width = 42.dp, height = pillHeight)
                                             .clip(CircleShape)
-                                            .clickable{ showSortSheet = true },
+                                            .clickable { showSortSheet = true },
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh
                                     ) {
-                                        Box(contentAlignment = Alignment.Center){
+                                        Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = Icons.Rounded.FilterList,
                                                 contentDescription = "Sort Notes",
@@ -701,7 +716,7 @@ fun NotesScreen(
                             }
                         }
 
-                        if (filteredNote.isEmpty()){
+                        if (filteredNote.isEmpty()) {
                             item {
                                 when (selectedFilter) {
                                     NoteFilter.ALL -> {}
@@ -726,7 +741,9 @@ fun NotesScreen(
 
                                             Text(
                                                 text = "No favorite notes yet",
-                                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+                                                style = MaterialTheme.typography.headlineSmall.copy(
+                                                    fontWeight = FontWeight.Bold
+                                                )
                                             )
 
                                             Spacer(modifier = Modifier.height(8.dp))
@@ -748,7 +765,7 @@ fun NotesScreen(
                                                 .padding(16.dp),
                                             verticalArrangement = Arrangement.Center,
                                             horizontalAlignment = Alignment.CenterHorizontally
-                                        ){
+                                        ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.SearchOff,
                                                 contentDescription = null,
@@ -760,7 +777,9 @@ fun NotesScreen(
 
                                             Text(
                                                 text = "No other notes yet",
-                                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+                                                style = MaterialTheme.typography.headlineSmall.copy(
+                                                    fontWeight = FontWeight.Bold
+                                                )
                                             )
 
                                             Spacer(modifier = Modifier.height(8.dp))
@@ -776,7 +795,7 @@ fun NotesScreen(
                                 }
                             }
                         } else {
-                            items(filteredNote , key = { it.id }) { note ->
+                            items(filteredNote, key = { it.id }) { note ->
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(24.dp),
@@ -797,7 +816,9 @@ fun NotesScreen(
                                             Text(
                                                 text = note.title,
                                                 color = MaterialTheme.colorScheme.onSurface,
-                                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                                                style = MaterialTheme.typography.titleLarge.copy(
+                                                    fontSize = 20.sp
+                                                ),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 softWrap = false,
@@ -814,49 +835,64 @@ fun NotesScreen(
                                                     text = "Pin this note"
                                                 ) {
                                                     IconButton(
-                                                        onClick = { viewModel.togglePinnedStatus(note) },
+                                                        onClick = {
+                                                            viewModel.togglePinnedStatus(
+                                                                note
+                                                            )
+                                                        },
                                                         shape = RoundedCornerShape(12.dp),
                                                         colors = IconButtonDefaults.iconButtonColors(
-                                                            containerColor = if (note.isPinned) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else Color.Transparent,
-                                                            contentColor = if(note.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                            containerColor = if (note.isPinned) MaterialTheme.colorScheme.primary.copy(
+                                                                alpha = 0.15f
+                                                            ) else Color.Transparent,
+                                                            contentColor = if (note.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     ) {
                                                         Icon(
                                                             imageVector = if (note.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                                                             contentDescription = "Pin Note",
-                                                            modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                                            modifier = Modifier.size(
+                                                                IconButtonDefaults.mediumIconSize
+                                                            )
                                                         )
                                                     }
                                                 }
                                                 AppTooltip(
                                                     text = "Delete this note",
                                                     position = TooltipAnchorPosition.Above
-                                                ) { IconButton(
-                                                    onClick = {
-                                                        viewModel.deleteNote(note)
-                                                        scope.launch {
-                                                            val result = snackbarHostState.showSnackbar(
-                                                                message = "Note deleted",
-                                                                actionLabel = "Undo",
-                                                                duration = SnackbarDuration.Short
-                                                            )
-                                                            if(result == SnackbarResult.ActionPerformed){
-                                                                viewModel.undoDelete()
-                                                            }
-                                                        }
-                                                    },
-                                                    shape = RoundedCornerShape(12.dp),
-                                                    colors = IconButtonDefaults.iconButtonColors(
-                                                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
-                                                        contentColor = MaterialTheme.colorScheme.error
-                                                    )
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.DeleteForever,
-                                                        contentDescription = "Delete Note",
-                                                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
-                                                    )
-                                                }}
+                                                    IconButton(
+                                                        onClick = {
+                                                            viewModel.deleteNote(note)
+                                                            scope.launch {
+                                                                val result =
+                                                                    snackbarHostState.showSnackbar(
+                                                                        message = "Note deleted",
+                                                                        actionLabel = "Undo",
+                                                                        duration = SnackbarDuration.Short
+                                                                    )
+                                                                if (result == SnackbarResult.ActionPerformed) {
+                                                                    viewModel.undoDelete()
+                                                                }
+                                                            }
+                                                        },
+                                                        shape = RoundedCornerShape(12.dp),
+                                                        colors = IconButtonDefaults.iconButtonColors(
+                                                            containerColor = MaterialTheme.colorScheme.error.copy(
+                                                                alpha = 0.1f
+                                                            ),
+                                                            contentColor = MaterialTheme.colorScheme.error
+                                                        )
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.DeleteForever,
+                                                            contentDescription = "Delete Note",
+                                                            modifier = Modifier.size(
+                                                                IconButtonDefaults.mediumIconSize
+                                                            )
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
 
@@ -891,6 +927,6 @@ fun getTotalNotesSize(notes: List<NoteItem>): String {
     return when {
         totalBytes < 1024 -> "$totalBytes B"
         totalBytes < 1024 * 1024 -> "${totalBytes / 1024} KB"
-        else ->   String.format("%.2f MB", totalBytes / (1024f * 1024f))
+        else -> String.format("%.2f MB", totalBytes / (1024f * 1024f))
     }
 }
